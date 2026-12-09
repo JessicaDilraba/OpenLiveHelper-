@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>开源直播助手 · OpenLiveHelper</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">▶</div>
+      <div class="brand-text">
+        <h1>开源直播助手</h1>
+        <p>OpenLiveHelper · 轻量 AI 直播基础助手</p>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="status-pill" id="statusPill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">未开播</span>
+      </div>
+      <button class="btn ghost" id="btnSave">保存配置</button>
+      <button class="btn primary" id="btnLive">一键开播</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 直播连接 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>1 · 直播连接</h2>
+        <span class="tag" id="platformTag">B 站</span>
+      </div>
+
+      <div class="segmented" id="platformSwitch">
+        <button data-platform="bilibili" class="active">B 站</button>
+        <button data-platform="douyin">抖音</button>
+      </div>
+
+      <label class="field">
+        <span>直播间房间号</span>
+        <input id="roomId" placeholder="例如 21452505" autocomplete="off" />
+      </label>
+      <p class="hint" id="roomHint">填直播间地址里的那串数字即可，没开播也能连上收弹幕。</p>
+
+      <div class="row">
+        <button class="btn primary block" id="btnLiveInline">开始接收弹幕</button>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat"><b id="statDanmaku">0</b><span>弹幕</span></div>
+        <div class="stat"><b id="statGift">0</b><span>礼物</span></div>
+        <div class="stat"><b id="statSpeak">0</b><span>播报</span></div>
+        <div class="stat"><b id="statSong">0</b><span>点歌</span></div>
+      </div>
+
+      <div class="relay-box" id="relayBox" hidden>
+        <p class="hint">抖音采用本地中继模式，把弹幕 JSON POST 到下面这个地址即可：</p>
+        <code id="relayUrl">http://127.0.0.1:8765/api/relay/douyin</code>
+        <p class="hint">示例：<code>{"user":"小明","content":"主播好","type":"danmaku"}</code></p>
+      </div>
+    </section>
+
+    <!-- 大模型 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>2 · 大模型</h2>
+        <span class="tag soft" id="llmTag">通义千问</span>
+      </div>
+
+      <label class="field">
+        <span>服务商预设</span>
+        <select id="provider"></select>
+      </label>
+
+      <label class="field">
+        <span>接口地址 Base URL</span>
+        <input id="baseUrl" placeholder="https://dashscope.aliyuncs.com/compatible-mode/v1" />
+      </label>
+
+      <label class="field">
+        <span>API Key <em id="keyHint">（本地模型可留空）</em></span>
+        <div class="input-with-btn">
+          <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off" />
+          <button class="mini" id="btnToggleKey" type="button">显示</button>
+        </div>
+      </label>
+
+      <label class="field">
+        <span>模型名称</span>
+        <input id="model" list="modelList" placeholder="qwen-plus" />
+        <datalist id="modelList"></datalist>
+      </label>
+
+      <div class="row split">
+        <label class="field tight">
+          <span>回复模式</span>
+          <select id="replyMode">
+            <option value="raw">直接播报弹幕原文</option>
+            <option value="ai">AI 生成一句回复</option>
+          </select>
+        </label>
+        <button class="btn ghost" id="btnTestLlm">测试连接</button>
+      </div>
+      <p class="hint" id="llmResult"></p>
+    </section>
+
+    <!-- 语音 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>3 · 语音播报</h2>
+        <span class="tag ok">系统内置 · 免费</span>
+      </div>
+
+      <label class="field">
+        <span>音色</span>
+        <select id="voice"></select>
+      </label>
+
+      <div class="field">
+        <span>语速 <b id="rateLabel">0</b></span>
+        <input type="range" id="rate" min="-10" max="10" step="1" value="0" />
+      </div>
+
+      <div class="field">
+        <span>音量 <b id="volumeLabel">100</b></span>
+        <input type="range" id="volume" min="0" max="100" step="5" value="100" />
+      </div>
+
+      <label class="field">
+        <span>试听文本</span>
+        <div class="input-with-btn">
+          <input id="ttsText" value="你好，我是开源直播助手，语音播报已经就绪。" />
+          <button class="mini" id="btnTtsTest" type="button">试听</button>
+        </div>
+      </label>
+      <p class="hint" id="ttsHint">使用 Windows 自带语音，无需任何密钥；装了更多中文语音包会自动出现在列表里。</p>
+    </section>
+
+    <!-- 规则 -->
+    <section class="card">
+      <div class="card-head">
+        <h2>4 · 播报规则</h2>
+        <span class="tag soft">可随时调整</span>
+      </div>
+
+      <div class="switch-row">
+        <label class="switch"><input type="checkbox" id="danmakuSpeak" /><i></i><span>弹幕语音播报</span></label>
+        <label class="switch"><input type="checkbox" id="giftThanks" /><i></i><span>礼物答谢</span></label>
+        <label class="switch"><input type="checkbox" id="songRequest" /><i></i><span>点歌</span></label>
+        <label class="switch"><input type="checkbox" id="greetEnter" /><i></i><span>欢迎进场</span></label>
+      </div>
+
+      <label class="field">
+        <span>礼物答谢话术</span>
+        <input id="giftThanksText" placeholder="谢谢老板，爱你！" />
+      </label>
+
+      <div class="row split">
+        <label class="field tight"><span>播报字数上限</span><input type="number" id="maxChars" min="10" max="200" /></label>
+        <label class="field tight"><span>最短间隔（秒）</span><input type="number" id="minInterval" min="0" max="10" step="0.1" /></label>
+        <label class="field tight"><span>每分钟上限</span><input type="number" id="maxPerMinute" min="1" max="120" /></label>
+      </div>
+
+      <label class="field">
+        <span>忽略关键词（逗号分隔）</span>
+        <input id="ignoreKeywords" placeholder="签到, 打卡" />
+      </label>
+    </section>
+
+    <!-- 模拟测试 -->
+    <section class="card wide">
+      <div class="card-head">
+        <h2>5 · 模拟弹幕测试</h2>
+        <span class="tag soft">不开直播也能测效果</span>
+      </div>
+
+      <div class="sim-controls">
+        <button class="btn ghost" id="btnSimToggle">开启模拟弹幕</button>
+        <label class="field inline"><span>间隔（秒）</span><input type="number" id="simInterval" min="0.5" max="60" step="0.5" /></label>
+        <label class="switch small"><input type="checkbox" id="simGift" /><i></i><span>随机礼物</span></label>
+      </div>
+
+      <div class="inline-form">
+        <input id="simUser" placeholder="昵称" value="测试观众" class="short" />
+        <input id="simContent" placeholder="弹幕内容，例如：点歌 夜曲" />
+        <select id="simType">
+          <option value="danmaku">弹幕</option>
+          <option value="gift">礼物</option>
+        </select>
+        <button class="btn primary" id="btnSimSend">发送</button>
+      </div>
+      <p class="hint">曲库：把 mp3 / wav 放进程序目录的 <code>music</code> 文件夹，观众发“点歌 歌名”就会自动播放。</p>
+    </section>
+
+    <!-- 日志 -->
+    <section class="card wide">
+      <div class="card-head">
+        <h2>运行日志</h2>
+        <div class="row tight-row">
+          <label class="switch small"><input type="checkbox" id="autoScroll" checked /><i></i><span>自动滚动</span></label>
+          <button class="mini ghost" id="btnClearLog">清空</button>
+        </div>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>配置保存在 <code>data/config.json</code>，全部在本机，不会上传。</span>
+    <span>MIT License · 开源直播助手 OpenLiveHelper</span>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+  <script src="/app.js"></script>
+</body>
+</html>
