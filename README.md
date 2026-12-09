@@ -12,6 +12,23 @@
 
 ---
 
+## 下载
+
+**最新正式版 v1.0.0** · Windows 64 位 · 免安装
+
+[![下载 v1.0.0](https://img.shields.io/badge/Download-v1.0.0-2ea44f?style=for-the-badge&logo=github&logoColor=white)](https://github.com/JessicaDilraba/OpenLiveHelper-/releases/latest/download/OpenLiveHelper-Win64-Portable.zip)
+
+| 版本 | 日期 | 大小 | 说明 | 下载 |
+| --- | --- | --- | --- | --- |
+| **v1.0.0** | 2026-12-09 | 9.9 MB | 首个正式版本，便携版免安装 | [OpenLiveHelper-Win64-Portable.zip](https://github.com/JessicaDilraba/OpenLiveHelper-/releases/download/v1.0.0/OpenLiveHelper-Win64-Portable.zip) |
+
+直接下载上面的便携版压缩包，**解压后双击 `OpenLiveHelper.exe` 就能用**，不需要安装 Python，也不用装任何依赖。首次启动浏览器会自动打开控制台。
+
+- 查看发行说明：[Releases · v1.0.0](https://github.com/JessicaDilraba/OpenLiveHelper-/releases/tag/v1.0.0)
+- 想自己编译或二次开发：见下方「快速开始 · 方式二：源码运行」，源码完整保留在本仓库
+
+---
+
 ## 功能一览
 
 | 能力 | 说明 |
@@ -31,7 +48,7 @@
 
 ### 方式一：便携版（推荐给只想用的人）
 
-1. 解压 `OpenLiveHelper-Win64-Portable.zip`
+1. 下载 [OpenLiveHelper-Win64-Portable.zip](https://github.com/JessicaDilraba/OpenLiveHelper-/releases/download/v1.0.0/OpenLiveHelper-Win64-Portable.zip) 并解压
 2. 双击 `OpenLiveHelper.exe`
 3. 浏览器会自动打开控制台（默认 `http://127.0.0.1:8765/`），照着界面从上往下填即可
 
@@ -40,7 +57,7 @@
 ### 方式二：源码运行（适合二次开发）
 
 ```powershell
-git clone <你的仓库地址> OpenLiveHelper
+git clone https://github.com/JessicaDilraba/OpenLiveHelper-.git OpenLiveHelper
 cd OpenLiveHelper
 python -m pip install -r requirements.txt
 python main.py
